@@ -2,25 +2,32 @@ use lettre::message::header::ContentType;
 use lettre::transport::smtp::authentication::Credentials;
 use lettre::{AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
 
-/// SMTP username (your full Gmail address)
-///
-/// In production you should NOT hard-code this, but for local testing this is acceptable.
-const SMTP_USERNAME: &str = "blenaqua57js@gmail.com";
-
-/// Gmail App Password (16-character app password, **not** your normal Gmail password)
-///
-/// IMPORTANT: replace this placeholder with your real app password.
-/// Consider moving this to an environment variable later.
-const SMTP_PASSWORD: &str = "fatrhcriehuresgv";
+/// Read a required SMTP setting from the environment (loaded from `.env` by `main.rs`).
+fn smtp_env(name: &str) -> Result<String, String> {
+    match std::env::var(name) {
+        Ok(value) if !value.trim().is_empty() => Ok(value.trim().to_string()),
+        _ => Err(format!(
+            "Email is not configured: set {name} in the .env file (see SMTP_USERNAME / SMTP_PASSWORD)."
+        )),
+    }
+}
 
 /// Send a verification email with a 6-digit code.
 ///
+/// Credentials come from the environment, never from source code:
+/// - `SMTP_USERNAME`: full Gmail address
+/// - `SMTP_PASSWORD`: 16-character Gmail App Password (not the normal Gmail password)
+///
 /// This is used by `db::register_user` and `db::generate_reset_code`.
 pub async fn send_verification_email(to_email: &str, code: &str) -> Result<(), String> {
+    let smtp_username = smtp_env("SMTP_USERNAME")?;
+    // Gmail shows app passwords in groups of four; strip the spaces if pasted that way.
+    let smtp_password = smtp_env("SMTP_PASSWORD")?.replace(' ', "");
+
     // Build HTML email
     let email = Message::builder()
         .from(
-            SMTP_USERNAME
+            smtp_username
                 .parse()
                 .map_err(|e: lettre::address::AddressError| e.to_string())?,
         )
@@ -39,7 +46,7 @@ pub async fn send_verification_email(to_email: &str, code: &str) -> Result<(), S
         ))
         .map_err(|e: lettre::error::Error| e.to_string())?;
 
-    let creds = Credentials::new(SMTP_USERNAME.to_string(), SMTP_PASSWORD.to_string());
+    let creds = Credentials::new(smtp_username, smtp_password);
 
     // Use Gmail over STARTTLS (port 587) with rustls via AsyncSmtpTransport.
     // This matches the `tokio1` + `tokio1-rustls-tls` features you enabled in Cargo.toml.
