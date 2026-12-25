@@ -45,8 +45,14 @@ The demo server reads only `GROQ_*` variables, on the Node side; they are never 
 
 1. Push the branch containing the demo to GitHub.
 2. In Vercel: **Add New → Project → Import** this repository. Settings come from
-   `vercel.json` (install `npm ci`, build `npm run build:demo`, output `dist-demo`,
-   function `api/ai.js`).
+   `vercel.json` (install `npm ci --legacy-peer-deps`, build `npm run build:demo`,
+   output `dist-demo`, function `api/ai.js`).
+
+   Why `--legacy-peer-deps`: the existing dependency `ansi-to-react@6.1.6`
+   declares a peer range of React 16/17 while the app uses React 19, so a strict
+   `npm ci` stops with ERESOLVE. The flag installs exactly the versions in
+   `package-lock.json` (the lockfile is not changed); it only skips that peer
+   check. If you install locally from scratch, use the same command.
 3. **Settings → Environment Variables**:
    - `GROQ_API_KEY` (required): a free-tier key with **no billing enabled**.
    - `GROQ_MODEL` (optional): defaults to `openai/gpt-oss-120b`.
