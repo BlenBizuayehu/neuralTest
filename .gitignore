@@ -30,3 +30,6 @@ dist-ssr
 
 SETUP.md
 setup.ps1
+# Browser demo build output and Vercel local state
+dist-demo
+.vercel

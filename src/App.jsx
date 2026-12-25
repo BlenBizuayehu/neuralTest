@@ -8,6 +8,9 @@ import ProfileSidebar from './components/ProfileSidebar/ProfileSidebar';
 import './App.css';
 import { getContext, findProjectRoot, getHomeDirectory } from './services/tauriClient';
 
+// Browser demo build (vite --mode demo): simulated terminal, no accounts.
+const IS_DEMO = import.meta.env.MODE === 'demo';
+
 // Generate UUID v4
 function generateUUID() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
@@ -249,6 +252,15 @@ function App() {
         </div>
       )}
 
+      {IS_DEMO && (
+        <div className="demo-banner" role="note">
+          <strong>Browser demo.</strong> AI responses are live. Terminal commands run in a{' '}
+          <strong>simulated, read-only sandbox</strong> in your browser; nothing executes on a real machine.
+          Type <code>help</code> for supported commands. AI requests are processed by Groq; avoid entering personal
+          or sensitive information.
+        </div>
+      )}
+
       {/* Header */}
       <header className="app-header">
         <div className="header-left">
@@ -299,7 +311,7 @@ function App() {
             >
               👤
             </button>
-          ) : (
+          ) : !IS_DEMO && (
             <button
               className="header-btn login-btn"
               onClick={() => {

@@ -11,7 +11,11 @@
     "build": "vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "setup": "npm install --cache ./.npm-cache"
+    "setup": "npm install --cache ./.npm-cache",
+    "dev:demo": "vite --config vite.demo.config.js --mode demo",
+    "build:demo": "vite build --config vite.demo.config.js --mode demo",
+    "preview:demo": "vite preview --config vite.demo.config.js --mode demo",
+    "test:demo": "node --test src/demo/safety.test.js src/demo/simulator.test.js src/demo/demoTransport.test.js src/demo/isolation.test.js api/_lib/handler.test.js"
   },
   "dependencies": {
     "@tauri-apps/api": "^2",

@@ -571,3 +571,37 @@ body {
     display: none;
   }
 }
+
+/* Browser demo (vite --mode demo only): makes simulated execution explicit */
+.demo-banner {
+  padding: 8px 20px;
+  background: rgba(224, 175, 104, 0.12);
+  border-bottom: 1px solid rgba(224, 175, 104, 0.45);
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.demo-banner strong {
+  color: var(--accent-yellow);
+}
+
+.demo-banner code {
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--bg-elevated);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.sim-badge {
+  border: 1px solid var(--accent-yellow);
+  color: var(--accent-yellow);
+  font-size: 10px;
+  font-weight: bold;
+  padding: 1px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}

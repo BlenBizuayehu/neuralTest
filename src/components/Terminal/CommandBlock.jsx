@@ -3,6 +3,9 @@ import Ansi from 'ansi-to-react';
 import { HiSparkles } from 'react-icons/hi';
 import './CommandBlock.css';
 
+// Browser demo build: every command runs in the in-browser simulator.
+const IS_DEMO = import.meta.env.MODE === 'demo';
+
 /**
  * CommandBlock - Displays a single command with its output
  */
@@ -52,6 +55,7 @@ export default function CommandBlock({
           <span className="prompt">❯</span>
           <span className="command-text">{command}</span>
           {generatedByAi && <span className="ai-badge">AI</span>}
+          {IS_DEMO && <span className="sim-badge" title="Simulated in your browser; nothing runs on a real machine">simulated</span>}
         </div>
         <div className="command-actions">
           <span className="timestamp">{formatTimestamp(timestamp)}</span>

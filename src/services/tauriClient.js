@@ -27,29 +27,44 @@ function getOrCreateSessionId() {
   return newId;
 }
 
+// Browser demo mode: only when built with `vite --mode demo` (vite.demo.config.js).
+// In every other build this is the constant `false`, so the demo branch and the
+// demo modules are dropped from the bundle and the Tauri path below is unchanged.
+const DEMO_MODE = import.meta.env.MODE === 'demo';
+
+// Simulated terminal + server-side AI proxy, replacing Tauri in the browser demo.
+function loadDemoTransport() {
+  return import('../demo/demoTransport.js');
+}
+
 // Try to import Tauri API - use dynamic import as fallback if static import fails
 let tauriInvoke, tauriListen;
 
 // Static import attempt
-try {
-  // Use dynamic import to handle cases where module might not be available
-  import('@tauri-apps/api/core').then(module => {
-    tauriInvoke = module.invoke;
-  }).catch(() => {
-    // Will fall back to dynamic import in functions
-  });
-  
-  import('@tauri-apps/api/event').then(module => {
-    tauriListen = module.listen;
-  }).catch(() => {
-    // Will fall back to dynamic import in functions
-  });
-} catch (e) {
-  // Static import failed, will use dynamic import
+if (!DEMO_MODE) {
+  try {
+    // Use dynamic import to handle cases where module might not be available
+    import('@tauri-apps/api/core').then(module => {
+      tauriInvoke = module.invoke;
+    }).catch(() => {
+      // Will fall back to dynamic import in functions
+    });
+
+    import('@tauri-apps/api/event').then(module => {
+      tauriListen = module.listen;
+    }).catch(() => {
+      // Will fall back to dynamic import in functions
+    });
+  } catch (e) {
+    // Static import failed, will use dynamic import
+  }
 }
 
 // Function to get invoke, loading it if needed
 async function getInvoke() {
+  if (DEMO_MODE) {
+    return (await loadDemoTransport()).invoke;
+  }
   if (!tauriInvoke || typeof tauriInvoke !== 'function') {
     try {
       const coreModule = await import('@tauri-apps/api/core');
@@ -67,6 +82,9 @@ async function getInvoke() {
 
 // Function to get listen, loading it if needed
 async function getListen() {
+  if (DEMO_MODE) {
+    return (await loadDemoTransport()).listen;
+  }
   if (!tauriListen || typeof tauriListen !== 'function') {
     try {
       const eventModule = await import('@tauri-apps/api/event');
